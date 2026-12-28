@@ -22,17 +22,17 @@ function domove (x: number, y: number, w: number) {
         motionbit.runMotor(MotionBitMotorChannel.M4, MotionBitMotorDirection.Backward, Math.abs(m4L))
     }
 }
-serial.onDataReceived(serial.delimiters(Delimiters.NewLine), function () {
-    sensor = parseFloat(serial.readLine())
-    for (let カウンター = 0; カウンター <= 5; カウンター++) {
-        配列[カウンター] = Math.floor(sensor / 2 ** カウンター) % 2
-    }
-})
 input.onButtonPressed(Button.A, function () {
     ok = 1
     motionbit.runMotor(MotionBitMotorChannel.M1, MotionBitMotorDirection.Forward, 128)
     basic.pause(2000)
     motionbit.brakeMotor(MotionBitMotorChannel.All)
+})
+serial.onDataReceived(serial.delimiters(Delimiters.NewLine), function () {
+    sensor = parseFloat(serial.readLine())
+    for (let カウンター = 0; カウンター <= 4; カウンター++) {
+        配列[カウンター] = Math.floor(sensor / 2 ** カウンター) % 2
+    }
 })
 input.onButtonPressed(Button.B, function () {
     motionbit.brakeMotor(MotionBitMotorChannel.All)
@@ -54,10 +54,19 @@ namespace xyPoint {
             this.x = x;
             this.y = y;
         }
+
+
+        
+    }
+
+    //% block=" X: %x 増やす Y: %y"
+    //% blockSetVariable=x
+    export function addPoint(x:Point,y:Point) {
+        
     }
 
     //% block="座標 X: %x Y: %y"
-    //% blockSetVariable=座標
+    //% blockAddVariable=座標
     export function createPoint(x: number, y: number): Point {
         return new Point(x, y);
     }
@@ -89,6 +98,7 @@ namespace xyPoint {
     export function setY(p: Point, y: number): void {
         if (p) p.y = y;
     }
+
 }
 配列 = [
 0,
@@ -114,18 +124,10 @@ basic.forever(function () {
     for (let c = 0; c <= 4; c++) {
         if (配列[c] == 1) {
             if (ok == 1) {
-                domove(xyPoint.getX(rec_move[c]), xyPoint.getY(rec_move[c]), 0)
+            	
             }
-            music.play(music.createSoundExpression(
-            WaveShape.Sine,
-            2000,
-            2000,
-            255,
-            255,
-            100,
-            SoundExpressionEffect.None,
-            InterpolationCurve.Linear
-            ), music.PlaybackMode.InBackground)
+            music.play(music.createSoundExpression(WaveShape.Sine, 2000, 2000, 255, 255, 20, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
         }
     }
+    domove(0, 0, 0)
 })
