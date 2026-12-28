@@ -2,13 +2,14 @@ function domove (x: number, y: number, w: number) {
     m3B = x * -1 + 0
     m1R = 0.5 * x + 0.866 * y + w
     m4L = 0.5 * x + -0.866 * y + w
-    m1R = Math.map(m1R, Math.max(Math.max(Math.max(m1R, m3B), m4L), 256) * -1, Math.max(Math.max(Math.max(m1R, m3B), m4L), 256), -256, 256)
-    m3B = Math.map(m3B, Math.max(Math.max(Math.max(m1R, m3B), m4L), 256) * -1, Math.max(Math.max(Math.max(m1R, m3B), m4L), 256), -256, 256)
-    m4L = Math.map(m4L, Math.max(Math.max(Math.max(m1R, m3B), m4L), 256) * -1, Math.max(Math.max(Math.max(m1R, m3B), m4L), 256), -256, 256)
+    max = Math.max(Math.max(Math.max(Math.abs(m1R), Math.abs(m3B)), Math.abs(m4L)), 255)
+    m1R = Math.map(m1R, max * -1, max, -255, 255)
+    m3B = Math.map(m3B, max * -1, max, -255, 255)
+    m4L = Math.map(m4L, max * -1, max, -255, 255)
     if (m1R >= 0) {
-        motionbit.runMotor(MotionBitMotorChannel.M1, MotionBitMotorDirection.Forward, Math.abs(m1R))
-    } else {
         motionbit.runMotor(MotionBitMotorChannel.M1, MotionBitMotorDirection.Backward, Math.abs(m1R))
+    } else {
+        motionbit.runMotor(MotionBitMotorChannel.M1, MotionBitMotorDirection.Forward, Math.abs(m1R))
     }
     if (m3B >= 0) {
         motionbit.runMotor(MotionBitMotorChannel.M3, MotionBitMotorDirection.Forward, Math.abs(m3B))
@@ -16,7 +17,7 @@ function domove (x: number, y: number, w: number) {
         motionbit.runMotor(MotionBitMotorChannel.M3, MotionBitMotorDirection.Backward, Math.abs(m3B))
     }
     if (m4L >= 0) {
-        motionbit.runMotor(MotionBitMotorChannel.M1, MotionBitMotorDirection.Forward, Math.abs(m4L))
+        motionbit.runMotor(MotionBitMotorChannel.M4, MotionBitMotorDirection.Forward, Math.abs(m4L))
     } else {
         motionbit.runMotor(MotionBitMotorChannel.M4, MotionBitMotorDirection.Backward, Math.abs(m4L))
     }
@@ -38,6 +39,7 @@ input.onButtonPressed(Button.B, function () {
     ok = 0
 })
 let ok = 0
+let max = 0
 let m4L = 0
 let m1R = 0
 let m3B = 0
