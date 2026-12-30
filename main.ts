@@ -126,6 +126,7 @@ xyPoint.createPoint(-100, -100),
 xyPoint.createPoint(-100, 100)
 ]
 sensor = 0
+let muki = input.compassHeading()
 basic.forever(function () {
     座標 = xyPoint.createPoint(0, 0)
     for (let c = 0; c <= 4; c++) {
