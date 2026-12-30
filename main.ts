@@ -29,7 +29,9 @@ input.onButtonPressed(Button.A, function () {
     motionbit.brakeMotor(MotionBitMotorChannel.All)
 })
 serial.onDataReceived(serial.delimiters(Delimiters.NewLine), function () {
-    sensor = parseFloat(serial.readLine())
+    comeDATA = serial.readLine().split(",")
+    sensor = parseFloat(comeDATA[0])
+    target_ball = xyPoint.createPoint(parseFloat(comeDATA[1]) - 255, parseFloat(comeDATA[2]) - 255)
     for (let カウンター = 0; カウンター <= 4; カウンター++) {
         配列[カウンター] = Math.floor(sensor / 2 ** カウンター) % 2
     }
@@ -38,6 +40,10 @@ input.onButtonPressed(Button.B, function () {
     motionbit.brakeMotor(MotionBitMotorChannel.All)
     ok = 0
 })
+let out = 0
+let 座標: xyPoint.Point = null
+let target_ball: xyPoint.Point = null
+let comeDATA: string[] = []
 let ok = 0
 let max = 0
 let m4L = 0
@@ -121,13 +127,19 @@ xyPoint.createPoint(-100, 100)
 ]
 sensor = 0
 basic.forever(function () {
+    座標 = xyPoint.createPoint(0, 0)
     for (let c = 0; c <= 4; c++) {
         if (配列[c] == 1) {
-            if (ok == 1) {
-            	
-            }
+            out = 200
             music.play(music.createSoundExpression(WaveShape.Sine, 2000, 2000, 255, 255, 20, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
+            座標 = xyPoint.createPoint(xyPoint.getX(座標) + xyPoint.getX(rec_move[c]), xyPoint.getY(座標) + xyPoint.getY(rec_move[c]))
         }
     }
-    domove(0, 0, 0)
+    if (out <= 0) {
+        domove(xyPoint.getX(target_ball), xyPoint.getY(target_ball), 0)
+    } else if (out == 200) {
+        domove(xyPoint.getX(座標), xyPoint.getY(座標), 0)
+    } else {
+        out += -1
+    }
 })
