@@ -1,5 +1,5 @@
 function domove (x: number, y: number, w: number) {
-    m3B = x * -1 + 0
+    m3B = x * -1 + w
     m1R = 0.5 * x + 0.866 * y + w
     m4L = 0.5 * x + -0.866 * y + w
     max = Math.max(Math.max(Math.max(Math.abs(m1R), Math.abs(m3B)), Math.abs(m4L)), 255)
@@ -24,9 +24,6 @@ function domove (x: number, y: number, w: number) {
 }
 input.onButtonPressed(Button.A, function () {
     ok = 1
-    motionbit.runMotor(MotionBitMotorChannel.M1, MotionBitMotorDirection.Forward, 128)
-    basic.pause(2000)
-    motionbit.brakeMotor(MotionBitMotorChannel.All)
 })
 serial.onDataReceived(serial.delimiters(Delimiters.NewLine), function () {
     comeDATA = serial.readLine().split(",")
@@ -36,12 +33,18 @@ serial.onDataReceived(serial.delimiters(Delimiters.NewLine), function () {
         配列[カウンター] = Math.floor(sensor / 2 ** カウンター) % 2
     }
 })
+input.onButtonPressed(Button.AB, function () {
+    ok = 1
+    muki = input.compassHeading()
+})
 input.onButtonPressed(Button.B, function () {
-    motionbit.brakeMotor(MotionBitMotorChannel.All)
     ok = 0
+    motionbit.brakeMotor(MotionBitMotorChannel.All)
 })
 let out = 0
 let 座標: xyPoint.Point = null
+let muku = 0
+let muki = 0
 let target_ball: xyPoint.Point = null
 let comeDATA: string[] = []
 let ok = 0
@@ -119,28 +122,39 @@ SerialPin.P12,
 BaudRate.BaudRate9600
 )
 let rec_move = [
-xyPoint.createPoint(0, -100),
-xyPoint.createPoint(100, -100),
-xyPoint.createPoint(100, 100),
-xyPoint.createPoint(-100, -100),
-xyPoint.createPoint(-100, 100)
+xyPoint.createPoint(0, -255),
+xyPoint.createPoint(255, -255),
+xyPoint.createPoint(255, 255),
+xyPoint.createPoint(-255, -255),
+xyPoint.createPoint(-255, 255)
 ]
 sensor = 0
-let muki = input.compassHeading()
 basic.forever(function () {
-    座標 = xyPoint.createPoint(0, 0)
-    for (let c = 0; c <= 4; c++) {
-        if (配列[c] == 1) {
-            out = 200
-            music.play(music.createSoundExpression(WaveShape.Sine, 2000, 2000, 255, 255, 20, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
-            座標 = xyPoint.createPoint(xyPoint.getX(座標) + xyPoint.getX(rec_move[c]), xyPoint.getY(座標) + xyPoint.getY(rec_move[c]))
+    if (ok == 1) {
+        muku = muki - input.compassHeading()
+        if (muku < -180) {
+            muku += 360
+        } else if (muku > 180) {
+            muku += -360
+        } else {
+        	
         }
-    }
-    if (out <= 0) {
-        domove(xyPoint.getX(target_ball), xyPoint.getY(target_ball), 0)
-    } else if (out == 200) {
-        domove(xyPoint.getX(座標), xyPoint.getY(座標), 0)
-    } else {
-        out += -1
+        muku = muku * 1
+        座標 = xyPoint.createPoint(0, 0)
+        for (let c = 0; c <= 4; c++) {
+            if (配列[c] == 1) {
+                out = 10
+                music.play(music.createSoundExpression(WaveShape.Sine, 2000, 2000, 255, 255, 20, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
+                座標 = xyPoint.createPoint(xyPoint.getX(座標) + xyPoint.getX(rec_move[c]), xyPoint.getY(座標) + xyPoint.getY(rec_move[c]))
+            }
+        }
+        if (out <= 0) {
+            domove(xyPoint.getX(target_ball) * -1, xyPoint.getY(target_ball), muku)
+        } else if (out == 10) {
+            domove(xyPoint.getX(座標) * -1, xyPoint.getY(座標), muku)
+            out += -1
+        } else {
+            out += -1
+        }
     }
 })
